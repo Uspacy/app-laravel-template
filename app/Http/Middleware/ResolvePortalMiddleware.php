@@ -25,7 +25,8 @@ class ResolvePortalMiddleware
             \abort(401, 'Token is required');
         }
 
-        $decoded = $this->integrationTokenDecoder->decode($token, $request->route('integration'), 'headers.integration_code');
+        $integration = \integration();
+        $decoded = $this->integrationTokenDecoder->decode($token, $integration);
         $domain = Arr::get($decoded, 'headers.domain');
 
         if (! $domain) {
@@ -33,7 +34,7 @@ class ResolvePortalMiddleware
         }
 
         $portal = Portal::whereDomain($domain)
-            ->whereIntegrationCode($decoded['integration_code'])
+            ->whereIntegrationCode($integration)
             ->first();
 
         if (! $portal) {

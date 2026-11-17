@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\Integration;
 use Illuminate\Support\Arr;
 
 class IntegrationTokenDecoder
@@ -11,30 +12,18 @@ class IntegrationTokenDecoder
     ) {}
 
     /**
-     * @param  string  $integrationCodePath  e.g. "headers.integration_code" or "headers.integration_code"
-     * @return array{headers: array<string, mixed>, claims: array<string, mixed>, integration_code: string, client_id: string}
+     * @return array{headers: array<string, mixed>, claims: array<string, mixed>}
      */
-    public function decode(string $token, string $pathname, string $integrationCodePath): array
+    public function decode(string $token, Integration $integration): array
     {
-        $integration = config('uspacy.integrations')[$pathname] ?? null;
+        [, $clientSecret] = $integration->credentials();
 
-        if (! $integration) {
-            \abort(404, 'Integration not found');
-        }
+        $decoded = $this->jwtService->decode($token, $clientSecret);
 
-        if (empty($integration['client_id']) || empty($integration['client_secret'])) {
-            throw new \RuntimeException("Client ID and secret must be configured for integration: {$pathname}");
-        }
-
-        $decoded = $this->jwtService->decode($token, $integration['client_secret']);
-
-        if (Arr::get($decoded, $integrationCodePath) !== $integration['integration_code']) {
+        if (Arr::get($decoded, 'headers.integration_code') !== $integration->value) {
             \abort(401, 'Integration code does not match');
         }
 
-        return $decoded + [
-            'integration_code' => $integration['integration_code'],
-            'client_id' => $integration['client_id'],
-        ];
+        return $decoded;
     }
 }

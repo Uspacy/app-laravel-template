@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\Integration;
 use App\Models\Portal;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -19,7 +20,7 @@ class PortalFactory extends Factory
     {
         return [
             'domain' => $this->faker->domainName(),
-            'integration_code' => $this->faker->slug(2),
+            'integration_code' => $this->faker->randomElement(Integration::cases()),
             'token' => $this->faker->sha256(),
             'refresh_token' => $this->faker->sha256(),
             'expiry_date' => now()->addHour(),

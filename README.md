@@ -15,14 +15,16 @@ Put the app's credentials in `.env`. Stage and production have their own `client
 
 ## Endpoints
 
-Every URL starts with `/{integration}/v1`, where `{integration}` is a key in [config/uspacy.php](config/uspacy.php).
+Every URL starts with `/{integration}/v1`, where `{integration}` is a case of [app/Enums/Integration.php](app/Enums/Integration.php) (e.g. `tldv-integration-app`), with credentials in `config/integrations/{slug}.php` and routes in `routes/{slug}_v1.php` (`slug` is the lowercased case name, e.g. `tldv`).
 
 | Method | URL | Called by |
 |---|---|---|
 | `POST` | `/{integration}/v1/portals/install` | Uspacy internal service |
 | `DELETE` | `/{integration}/v1/portals/uninstall` | Uspacy internal service |
 | `GET` | `/{integration}/v1/portals/me` | Portal user |
-| `POST` | `/{integration}/v1/uspacy/webhooks` | Uspacy internal events emitter |
+| `GET`, `POST` | `/{integration}/v1/connections` | Portal user |
+| `GET`, `PATCH`, `DELETE` | `/{integration}/v1/connections/{id}` | Portal user |
+| `POST` | `/{integration}/v1/webhooks/{uuid}` | Third-party service (e.g. tl;dv) |
 
 ## Development
 

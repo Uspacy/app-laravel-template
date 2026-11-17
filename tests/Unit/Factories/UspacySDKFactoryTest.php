@@ -17,9 +17,9 @@ class UspacySDKFactoryTest extends TestCase
     {
         parent::setUp();
 
-        config(['uspacy.integrations' => [
-            'crm' => ['integration_code' => 'crm', 'client_id' => 'crm-client', 'client_secret' => 'crm-secret'],
-        ]]);
+        config([
+            'integrations.tldv' => ['client_id' => 'tldv-client', 'client_secret' => 'tldv-secret'],
+        ]);
     }
 
     protected function tearDown(): void
@@ -32,7 +32,7 @@ class UspacySDKFactoryTest extends TestCase
     public function test_it_refreshes_and_stores_tokens_on_unauthorized_response(): void
     {
         $this->freezeSecond();
-        $portal = Portal::factory()->create(['domain' => 'acme.uspacy.com', 'integration_code' => 'crm', 'token' => 'stale']);
+        $portal = Portal::factory()->create(['domain' => 'acme.uspacy.com', 'integration_code' => 'tldv-integration-app', 'token' => 'stale']);
         $sdk = (new UspacySDKFactory)->fromPortal($portal);
         $sdk->withMockClient(new MockClient([
             MockResponse::make([], 401),
@@ -52,7 +52,7 @@ class UspacySDKFactoryTest extends TestCase
     {
         $this->freezeSecond();
         $portal = Portal::factory()->create([
-            'integration_code' => 'crm',
+            'integration_code' => 'tldv-integration-app',
             'token' => 'stale',
             'expiry_date' => now()->subMinute(),
         ]);
@@ -71,7 +71,8 @@ class UspacySDKFactoryTest extends TestCase
 
     public function test_it_requires_integration_credentials(): void
     {
-        $portal = Portal::factory()->make(['integration_code' => 'unknown']);
+        config(['integrations.tldv.client_secret' => null]);
+        $portal = Portal::factory()->make(['integration_code' => 'tldv-integration-app']);
 
         $this->expectException(\RuntimeException::class);
 

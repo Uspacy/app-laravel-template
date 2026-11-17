@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Enums\Integration;
 use App\Http\Resources\PortalResource;
 use Database\Factories\PortalFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Attributes\UseResource;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
@@ -15,10 +18,12 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property string $domain
- * @property string $integration_code
+ * @property Integration $integration_code
  * @property Carbon $expiry_date
  * @property string $token
  * @property string $refresh_token
+ * @property-read Collection<int, IntegrationConnection> $integrationConnections
+ * @property-read int|null $integration_connections_count
  *
  * @method static \Database\Factories\PortalFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Portal newModelQuery()
@@ -61,7 +66,16 @@ class Portal extends Model
             'token' => 'encrypted',
             'refresh_token' => 'encrypted',
             'expiry_date' => 'datetime',
+            'integration_code' => Integration::class,
         ];
+    }
+
+    /**
+     * @return HasMany<IntegrationConnection, $this>
+     */
+    public function integrationConnections(): HasMany
+    {
+        return $this->hasMany(IntegrationConnection::class);
     }
 
     public function isTokenExpired(): bool

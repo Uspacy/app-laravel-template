@@ -12,7 +12,7 @@ class UspacySDKFactory
 {
     public function fromPortal(Portal $portal): UspacySDK
     {
-        [$clientId, $clientSecret] = $this->credentials($portal);
+        [$clientId, $clientSecret] = $portal->integration_code->credentials();
         $storeTokens = function (Tokens $tokens) use ($portal): void {
             $portal->update([
                 'token' => $tokens->token,
@@ -32,20 +32,5 @@ class UspacySDKFactory
         $sdk->middleware()->onResponse(new RefreshApplicationTokenMiddleware($clientId, $clientSecret, $storeTokens));
 
         return $sdk;
-    }
-
-    /**
-     * @return array{string, string} [client id, client secret]
-     */
-    private function credentials(Portal $portal): array
-    {
-        $integration = collect(config()->array('uspacy.integrations'))
-            ->firstWhere('integration_code', $portal->integration_code);
-
-        if (empty($integration['client_id']) || empty($integration['client_secret'])) {
-            throw new \RuntimeException("Client ID and secret must be configured for integration: {$portal->integration_code}");
-        }
-
-        return [$integration['client_id'], $integration['client_secret']];
     }
 }

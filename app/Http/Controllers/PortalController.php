@@ -19,11 +19,9 @@ class PortalController extends Controller
 
     public function install(InstallPortalRequest $request): JsonResponse
     {
-        [$domain, $integrationCode] = $this->resolveInstallationTarget($request);
-
         $this->portalInstaller->install(
-            $domain,
-            $integrationCode,
+            $this->resolveInstallationDomain($request),
+            \integration(),
             $request->validated('token'),
             $request->validated('refresh_token'),
             $request->integer('expiry_date')
@@ -34,9 +32,7 @@ class PortalController extends Controller
 
     public function uninstall(Request $request): JsonResponse
     {
-        [$domain, $integrationCode] = $this->resolveInstallationTarget($request);
-
-        $this->portalInstaller->uninstall($domain, $integrationCode);
+        $this->portalInstaller->uninstall($this->resolveInstallationDomain($request), \integration());
 
         return response()->json(['message' => 'Portal uninstalled successfully']);
     }
@@ -46,10 +42,7 @@ class PortalController extends Controller
         return \portal()->toResource();
     }
 
-    /**
-     * @return array{string, string} [domain, integration code]
-     */
-    private function resolveInstallationTarget(Request $request): array
+    private function resolveInstallationDomain(Request $request): string
     {
         $token = $request->bearerToken();
 
@@ -57,15 +50,21 @@ class PortalController extends Controller
             \abort(401, 'Token is required');
         }
 
-        $decoded = $this->integrationTokenDecoder->decode($token, $request->route('integration'), 'headers.integration_code');
+        $integration = \integration();
+        $decoded = $this->integrationTokenDecoder->decode($token, $integration);
         $domain = Arr::get($decoded, 'headers.domain');
+        $tokenIntegrationCode = Arr::get($decoded, 'headers.integration_code');
 
-        if (Arr::get($decoded, 'headers.client_id') !== $decoded['client_id']) {
+        if (Arr::get($decoded, 'headers.client_id') !== $integration->credentials()[0]) {
             \abort(401, 'Invalid client ID');
-        } elseif (! $domain) {
+        } elseif (! is_string($domain) || $domain === '') {
             \abort(401, 'Domain is required in token header');
+        } elseif (! is_string($tokenIntegrationCode) || $tokenIntegrationCode === '') {
+            \abort(401, 'Integration code is required in token header');
+        } elseif ($tokenIntegrationCode !== $integration->value) {
+            \abort(401, 'Integration code in token header does not match current integration');
         }
 
-        return [$domain, $decoded['integration_code']];
+        return $domain;
     }
 }

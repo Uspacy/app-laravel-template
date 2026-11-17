@@ -2,13 +2,14 @@
 
 namespace App\Services;
 
+use App\Enums\Integration;
 use App\Models\Portal;
 
 class PortalInstaller
 {
     public function install(
         string $domain,
-        string $integrationCode,
+        Integration $integration,
         string $token,
         string $refreshToken,
         int $expiryDate
@@ -16,7 +17,7 @@ class PortalInstaller
         return Portal::updateOrCreate(
             [
                 'domain' => $domain,
-                'integration_code' => $integrationCode,
+                'integration_code' => $integration,
             ],
             [
                 'token' => $token,
@@ -26,10 +27,10 @@ class PortalInstaller
         );
     }
 
-    public function uninstall(string $domain, string $integrationCode): int
+    public function uninstall(string $domain, Integration $integration): int
     {
         return Portal::where('domain', $domain)
-            ->where('integration_code', $integrationCode)
+            ->where('integration_code', $integration)
             ->delete();
     }
 }
