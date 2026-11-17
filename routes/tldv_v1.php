@@ -6,21 +6,17 @@ use App\Http\Middleware\ResolvePortalMiddleware;
 use App\Integrations\Tldv\Http\Controllers\TldvWebhookController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('/portals')->controller(PortalController::class)->group(function () {
-    Route::post('/install', 'install');
-    Route::delete('/uninstall', 'uninstall');
-    Route::get('/me', 'me')->middleware(ResolvePortalMiddleware::class);
+Route::prefix('/portals')->group(function () {
+    Route::post('/install', [PortalController::class, 'install']);
+    Route::delete('/uninstall', [PortalController::class, 'uninstall']);
 });
 
-Route::prefix('/connections')
-    ->middleware(ResolvePortalMiddleware::class)
-    ->controller(IntegrationConnectionController::class)
-    ->group(function () {
-        Route::get('/', 'index');
-        Route::post('/', 'store');
-        Route::get('/{connection}', 'show');
-        Route::patch('/{connection}', 'update');
-        Route::delete('/{connection}', 'destroy');
-    });
+Route::prefix('/connections')->middleware(ResolvePortalMiddleware::class)->group(function () {
+    Route::get('/', [IntegrationConnectionController::class, 'index']);
+    Route::post('/', [IntegrationConnectionController::class, 'store']);
+    Route::get('/{connection}', [IntegrationConnectionController::class, 'show']);
+    Route::patch('/{connection}', [IntegrationConnectionController::class, 'update']);
+    Route::delete('/{connection}', [IntegrationConnectionController::class, 'destroy']);
+});
 
 Route::post('/webhooks/{webhookSubscription}', [TldvWebhookController::class, 'handle'])->name('webhooks');

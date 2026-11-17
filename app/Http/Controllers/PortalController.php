@@ -37,11 +37,6 @@ class PortalController extends Controller
         return response()->json(['message' => 'Portal uninstalled successfully']);
     }
 
-    public function me(): JsonResource
-    {
-        return \portal()->toResource();
-    }
-
     private function resolveInstallationDomain(Request $request): string
     {
         $token = $request->bearerToken();
