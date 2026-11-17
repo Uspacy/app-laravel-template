@@ -1,0 +1,79 @@
+{
+  "event": "MeetingReady",
+  "data": {
+    "happenedAt": "2026-01-15T10:00:00.000Z",
+    "id": "000000000000000000000001",
+    "name": "01/15/2026-Meeting",
+    "organizer": {
+      "email": "jane.doe@example.com",
+      "name": "Jane Doe"
+    },
+    "invitees": [],
+    "url": "https://tldv.io/app/meetings/000000000000000000000001",
+    "template": {
+      "id": "ai-topics",
+      "label": "Smart topics"
+    },
+    "extraProperties": {
+      "conferenceId": "abc-defg-hij"
+    },
+    "phoneNumber": null,
+    "metadata": null,
+    "duration": 88,
+    "notes": {
+      "structuredNotes": [
+        {
+          "segmentId": "000000000000000000000101",
+          "timestamp": 0,
+          "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit."
+        },
+        {
+          "segmentId": "000000000000000000000104",
+          "timestamp": 3.851,
+          "text": "Lorem @[Jane Doe](jane.doe@example.com)"
+        },
+        {
+          "segmentId": "000000000000000000000102",
+          "timestamp": 3,
+          "text": "Sed do eiusmod tempor incididunt ut labore.",
+          "topicId": "000000000000000000000201"
+        },
+        {
+          "segmentId": "000000000000000000000103",
+          "timestamp": 30,
+          "text": "Ut enim ad minim veniam, quis nostrud exercitation.",
+          "topicId": "000000000000000000000202"
+        }
+      ],
+      "markdownContent": "## 1. Lorem ipsum\n\n- Sed do eiusmod tempor incididunt ut labore. [00:03](/app/meetings/000000000000000000000001?t=3)\n\n## 2. Dolor sit amet\n\n- Ut enim ad minim veniam, quis nostrud exercitation. [00:30](/app/meetings/000000000000000000000001?t=30)",
+      "topics": [
+        {
+          "id": "000000000000000000000201",
+          "order": 1,
+          "title": "Lorem ipsum",
+          "summary": ""
+        },
+        {
+          "id": "000000000000000000000202",
+          "order": 2,
+          "title": "Dolor sit amet",
+          "summary": ""
+        }
+      ]
+    },
+    "transcript": {
+      "id": "000000000000000000000301",
+      "meetingId": "000000000000000000000001",
+      "data": [
+        {
+          "startTime": 0,
+          "endTime": 71,
+          "speaker": "Jane Doe",
+          "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Duis aute irure dolor in reprehenderit in voluptate velit esse."
+        }
+      ]
+    }
+  },
+  "id": "web-job-00000000-0000-0000-0000-000000000000",
+  "executedAt": "2026-01-15T10:03:00.000Z"
+}

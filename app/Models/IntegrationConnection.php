@@ -22,8 +22,10 @@ use Illuminate\Support\Carbon;
  * @property int $portal_id
  * @property Integration $integration_code
  * @property string|null $name
- * @property ConnectionSettings $settings
  * @property ConnectionStatus $status
+ * @property ConnectionSettings $settings
+ * @property-read Collection<int, MeetingRecording> $meetingRecordings
+ * @property-read int|null $meeting_recordings_count
  * @property-read Portal $portal
  * @property-read Collection<int, WebhookSubscription> $webhookSubscriptions
  * @property-read int|null $webhook_subscriptions_count
@@ -37,6 +39,7 @@ use Illuminate\Support\Carbon;
  * @method static Builder<static>|IntegrationConnection whereName($value)
  * @method static Builder<static>|IntegrationConnection wherePortalId($value)
  * @method static Builder<static>|IntegrationConnection whereSettings($value)
+ * @method static Builder<static>|IntegrationConnection whereStatus($value)
  * @method static Builder<static>|IntegrationConnection whereUpdatedAt($value)
  *
  * @mixin \Eloquent
@@ -85,6 +88,14 @@ class IntegrationConnection extends Model
     public function portal(): BelongsTo
     {
         return $this->belongsTo(Portal::class);
+    }
+
+    /**
+     * @return HasMany<MeetingRecording, $this>
+     */
+    public function meetingRecordings(): HasMany
+    {
+        return $this->hasMany(MeetingRecording::class, 'integration_connection_id');
     }
 
     /**
