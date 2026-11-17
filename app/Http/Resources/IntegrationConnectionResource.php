@@ -23,6 +23,7 @@ class IntegrationConnectionResource extends JsonResource
             'id' => $connection->id,
             'integration_code' => $connection->integration_code,
             'name' => $connection->name,
+            'status' => $connection->status,
             'settings' => $connection->settings,
             'webhooks' => $this->whenLoaded('webhookSubscriptions', fn () => $connection->webhookSubscriptions->map(
                 fn (WebhookSubscription $subscription) => [

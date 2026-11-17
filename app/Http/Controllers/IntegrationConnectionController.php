@@ -65,7 +65,7 @@ class IntegrationConnectionController extends Controller
         if ($request->has('settings')) {
             $connection->settings = $connection->settings::fromArray([
                 ...$connection->settings->toArray(),
-                ...$request->validated('settings'),
+                ...$request->validated('settings', []),
             ]);
         }
 

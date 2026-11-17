@@ -3,6 +3,7 @@
 namespace App\Integrations\Tldv\Models;
 
 use App\DTOs\ConnectionSettings;
+use App\Enums\ConnectionStatus;
 use App\Enums\Integration;
 use App\Integrations\Tldv\DTOs\TldvConnectionSettings;
 use App\Integrations\Tldv\Observers\TldvConnectionObserver;
@@ -21,6 +22,7 @@ use Illuminate\Support\Carbon;
  * @property Integration $integration_code
  * @property string|null $name
  * @property ConnectionSettings $settings
+ * @property ConnectionStatus $status
  * @property-read Portal $portal
  * @property-read Collection<int, WebhookSubscription> $webhookSubscriptions
  * @property-read int|null $webhook_subscriptions_count

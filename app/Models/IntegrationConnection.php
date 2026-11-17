@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\DTOs\ConnectionSettings;
+use App\Enums\ConnectionStatus;
 use App\Enums\Integration;
 use App\Integrations\Tldv\Models\TldvConnection;
 use Illuminate\Database\Eloquent\Builder;
@@ -22,6 +23,7 @@ use Illuminate\Support\Carbon;
  * @property Integration $integration_code
  * @property string|null $name
  * @property ConnectionSettings $settings
+ * @property ConnectionStatus $status
  * @property-read Portal $portal
  * @property-read Collection<int, WebhookSubscription> $webhookSubscriptions
  * @property-read int|null $webhook_subscriptions_count
@@ -49,13 +51,14 @@ class IntegrationConnection extends Model
     protected $table = 'integration_connections';
 
     protected $attributes = [
-        'settings' => '{}',
+        'status' => ConnectionStatus::NOT_CONNECTED->value,
     ];
 
     protected function casts(): array
     {
         return [
             'integration_code' => Integration::class,
+            'status' => ConnectionStatus::class,
             'settings' => static::settingsClass(),
         ];
     }

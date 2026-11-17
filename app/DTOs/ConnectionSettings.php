@@ -7,7 +7,7 @@ use Illuminate\Contracts\Database\Eloquent\Castable;
 use Illuminate\Contracts\Support\Arrayable;
 
 /**
- * Settings of an IntegrationConnection, stored as JSON. Subclasses declare public properties with defaults
+ * Settings of an IntegrationConnection. Subclasses declare public properties with defaults
  * and their validation rules; unknown keys are dropped.
  *
  * @implements Arrayable<string, mixed>
@@ -39,6 +39,14 @@ class ConnectionSettings implements \JsonSerializable, Arrayable, Castable
     }
 
     /**
+     * @return list<string> Properties left out of API responses, e.g. credentials
+     */
+    public static function hidden(): array
+    {
+        return [];
+    }
+
+    /**
      * @param  array<mixed>  $arguments
      */
     public static function castUsing(array $arguments): ConnectionSettingsCast
@@ -56,6 +64,6 @@ class ConnectionSettings implements \JsonSerializable, Arrayable, Castable
 
     public function jsonSerialize(): object
     {
-        return (object) $this->toArray();
+        return (object) array_diff_key($this->toArray(), array_flip(static::hidden()));
     }
 }

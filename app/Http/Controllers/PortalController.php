@@ -7,7 +7,6 @@ use App\Services\IntegrationTokenDecoder;
 use App\Services\PortalInstaller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
 
 class PortalController extends Controller

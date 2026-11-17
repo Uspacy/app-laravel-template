@@ -15,7 +15,8 @@ return new class extends Migration
             $table->foreignIdFor(Portal::class)->constrained()->cascadeOnDelete();
             $table->string('integration_code');
             $table->string('name')->nullable();
-            $table->json('settings');
+            $table->string('status');
+            $table->text('settings')->nullable();
         });
     }
 

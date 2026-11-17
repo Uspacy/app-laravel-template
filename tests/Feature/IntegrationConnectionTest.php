@@ -8,6 +8,8 @@ use App\Models\Portal;
 use App\Models\WebhookSubscription;
 use Firebase\JWT\JWT;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class IntegrationConnectionTest extends TestCase
@@ -70,6 +72,56 @@ class IntegrationConnectionTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.name', 'Renamed')
             ->assertJsonPath('data.settings', []);
+    }
+
+    public function test_it_creates_connection_as_not_connected(): void
+    {
+        $this->withToken($this->makeToken())
+            ->postJson('/tldv-integration-app/v1/connections')
+            ->assertCreated()
+            ->assertJsonPath('data.status', 'not_connected');
+    }
+
+    public function test_it_connects_with_valid_api_key(): void
+    {
+        Http::fake(['pasta.tldv.io/*' => Http::response(['results' => []])]);
+        $connection = $this->createConnection($this->portal);
+
+        $this->withToken($this->makeToken())
+            ->patchJson("/tldv-integration-app/v1/connections/{$connection->id}", ['settings' => ['api_key' => 'valid-key']])
+            ->assertOk()
+            ->assertJsonPath('data.status', 'connected')
+            ->assertJsonMissingPath('data.settings.api_key');
+
+        Http::assertSent(fn (Request $request) => $request->hasHeader('x-api-key', 'valid-key')
+            && str_starts_with($request->url(), 'https://pasta.tldv.io/v1alpha1/meetings'));
+        $this->assertSame('valid-key', $connection->refresh()->settings->api_key);
+    }
+
+    public function test_it_marks_connection_error_for_invalid_api_key(): void
+    {
+        Http::fake(['pasta.tldv.io/*' => Http::response(['message' => 'Unauthorized'], 401)]);
+        $connection = $this->createConnection($this->portal);
+
+        $this->withToken($this->makeToken())
+            ->patchJson("/tldv-integration-app/v1/connections/{$connection->id}", ['settings' => ['api_key' => 'bad-key']])
+            ->assertOk()
+            ->assertJsonPath('data.status', 'connection_error');
+    }
+
+    public function test_it_does_not_recheck_unchanged_api_key(): void
+    {
+        Http::fake(['pasta.tldv.io/*' => Http::response(['results' => []])]);
+        $connection = $this->createConnection($this->portal);
+        $connection->settings = ['api_key' => 'valid-key'];
+        $connection->save();
+
+        $this->withToken($this->makeToken())
+            ->patchJson("/tldv-integration-app/v1/connections/{$connection->id}", ['name' => 'Renamed'])
+            ->assertOk()
+            ->assertJsonPath('data.status', 'connected');
+
+        Http::assertSentCount(1);
     }
 
     public function test_it_deletes_connection_with_subscriptions(): void
