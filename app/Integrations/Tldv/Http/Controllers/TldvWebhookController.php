@@ -17,27 +17,31 @@ class TldvWebhookController extends Controller
         private TldvRecordingService $recordingService
     ) {}
 
-    public function handle(Request $request, WebhookSubscription $webhookSubscription): Response
+    /**
+     * Unknown subscriptions get 200 too: any other status makes tl;dv retry a URL that will never work.
+     */
+    public function handle(Request $request, string $webhookKey): Response
     {
-        $connection = $webhookSubscription->integrationConnection;
+        $connection = WebhookSubscription::query()
+            ->whereWebhookKey($webhookKey)
+            ->first()
+            ?->integrationConnection;
 
         if (! $connection instanceof TldvConnection) {
-            \abort(404);
-        }
-
-        // Raw body: request input has empty strings converted to null
-        $payload = json_decode($request->getContent(), true);
-
-        if (! is_array($payload)) {
-            Log::warning('tl;dv webhook with invalid JSON', ['connection_id' => $connection->id]);
+            Log::warning('tl;dv webhook for unknown subscription', ['webhook_key' => $webhookKey]);
 
             return \response()->noContent(200);
         }
 
-        match (TldvWebhookEvent::tryFrom($request->string('event')->toString())) {
+        $payload = $request->json()->all();
+
+        $event = TldvWebhookEvent::tryFrom($request->string('event')->toString());
+
+        // tl;dv retries after a 10 s timeout, so reply first and process after the response is sent
+        \defer(fn () => match ($event) {
             TldvWebhookEvent::MeetingReady => $this->recordingService->storeMeetingReady($connection, $payload),
-            default => Log::info('tl;dv webhook ignored', ['connection_id' => $connection->id, 'event' => $request->input('event')]),
-        };
+            default => Log::info('tl;dv webhook ignored', ['connection_id' => $connection->id, 'event' => $payload['event'] ?? null]),
+        });
 
         return \response()->noContent(200);
     }

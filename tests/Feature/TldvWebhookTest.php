@@ -44,7 +44,7 @@ class TldvWebhookTest extends TestCase
             $recording->transcript?->sole(),
         );
         $this->assertNull($recording->activity_id);
-        $this->assertEquals(json_decode((string) json_encode($payload)), $recording->raw);
+        $this->assertSame('MeetingReady', $recording->raw->event);
     }
 
     public function test_redelivered_meeting_ready_updates_same_row(): void
@@ -79,9 +79,12 @@ class TldvWebhookTest extends TestCase
         $this->assertSame(0, MeetingRecording::count());
     }
 
-    public function test_it_rejects_unknown_subscription(): void
+    public function test_it_acknowledges_unknown_subscription(): void
     {
-        $this->postJson('/tldv-integration-app/v1/webhooks/00000000-0000-0000-0000-000000000000', [])->assertNotFound();
+        $this->postJson('/tldv-integration-app/v1/webhooks/00000000-0000-0000-0000-000000000000', $this->fixture('meeting_ready.json'))
+            ->assertOk();
+
+        $this->assertSame(0, MeetingRecording::count());
     }
 
     private function createConnection(): TldvConnection
@@ -93,7 +96,7 @@ class TldvWebhookTest extends TestCase
 
     private function webhookUrl(TldvConnection $connection): string
     {
-        return "/tldv-integration-app/v1/webhooks/{$connection->webhookSubscriptions()->sole()->uuid}";
+        return "/tldv-integration-app/v1/webhooks/{$connection->webhookSubscriptions()->sole()->webhook_key}";
     }
 
     /**

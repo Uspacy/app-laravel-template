@@ -19,4 +19,4 @@ Route::prefix('/connections')->middleware(ResolvePortalMiddleware::class)->group
     Route::delete('/{connection}', [IntegrationConnectionController::class, 'destroy']);
 });
 
-Route::post('/webhooks/{webhookSubscription}', [TldvWebhookController::class, 'handle'])->name('webhooks');
+Route::post('/webhooks/{webhook_key}', [TldvWebhookController::class, 'handle'])->name('webhooks');

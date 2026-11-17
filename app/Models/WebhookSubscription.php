@@ -9,13 +9,13 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
 /**
- * Webhook endpoint of a connection; the uuid in its URL authenticates the sender.
+ * Webhook endpoint of a connection; the webhook_key in its URL authenticates the sender.
  *
  * @property int $id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property int $integration_connection_id
- * @property string $uuid
+ * @property string $webhook_key
  * @property array<array-key, mixed> $events
  * @property-read IntegrationConnection $integrationConnection
  *
@@ -27,7 +27,7 @@ use Illuminate\Support\Str;
  * @method static Builder<static>|WebhookSubscription whereId($value)
  * @method static Builder<static>|WebhookSubscription whereIntegrationConnectionId($value)
  * @method static Builder<static>|WebhookSubscription whereUpdatedAt($value)
- * @method static Builder<static>|WebhookSubscription whereUuid($value)
+ * @method static Builder<static>|WebhookSubscription whereWebhookKey($value)
  *
  * @mixin \Eloquent
  */
@@ -39,7 +39,14 @@ class WebhookSubscription extends Model
 
     public function getRouteKeyName(): string
     {
-        return 'uuid';
+        return 'webhook_key';
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'events' => 'array',
+        ];
     }
 
     /**
@@ -52,13 +59,6 @@ class WebhookSubscription extends Model
 
     protected static function booted(): void
     {
-        static::creating(fn (WebhookSubscription $subscription) => $subscription->uuid = (string) Str::uuid());
-    }
-
-    protected function casts(): array
-    {
-        return [
-            'events' => 'array',
-        ];
+        static::creating(fn (WebhookSubscription $subscription) => $subscription->webhook_key = (string) Str::uuid());
     }
 }

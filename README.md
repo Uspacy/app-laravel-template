@@ -23,7 +23,7 @@ Every URL starts with `/{integration}/v1`, where `{integration}` is a case of [a
 | `DELETE` | `/{integration}/v1/portals/uninstall` | Uspacy internal service |
 | `GET`, `POST` | `/{integration}/v1/connections` | Portal user |
 | `GET`, `PATCH`, `DELETE` | `/{integration}/v1/connections/{id}` | Portal user |
-| `POST` | `/{integration}/v1/webhooks/{uuid}` | Third-party service (e.g. tl;dv) |
+| `POST` | `/{integration}/v1/webhooks/{webhook_key}` | Third-party service (e.g. tl;dv) |
 
 ## Development
 

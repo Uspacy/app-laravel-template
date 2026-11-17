@@ -13,7 +13,7 @@ return new class extends Migration
             $table->id();
             $table->timestamps();
             $table->foreignIdFor(IntegrationConnection::class)->constrained()->cascadeOnDelete();
-            $table->uuid('uuid')->unique();
+            $table->uuid('webhook_key')->unique();
             $table->json('events');
         });
     }

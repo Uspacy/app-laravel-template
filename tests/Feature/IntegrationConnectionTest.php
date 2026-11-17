@@ -40,7 +40,7 @@ class IntegrationConnectionTest extends TestCase
         $connection = TldvConnection::sole();
         $subscription = $connection->webhookSubscriptions()->sole();
         $this->assertSame($this->portal->id, $connection->portal_id);
-        $response->assertJsonPath('data.webhooks.0.url', url("/tldv-integration-app/v1/webhooks/{$subscription->uuid}"));
+        $response->assertJsonPath('data.webhooks.0.url', url("/tldv-integration-app/v1/webhooks/{$subscription->webhook_key}"));
     }
 
     public function test_it_lists_only_current_portal_connections(): void
