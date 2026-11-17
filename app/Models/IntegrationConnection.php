@@ -103,9 +103,8 @@ class IntegrationConnection extends Model
     {
         $attributes = (array) $attributes;
         $class = self::MODELS[$attributes['integration_code'] ?? ''] ?? static::class;
-
-        /** @var static $model */
         $model = (new $class)->newInstance([], true);
+
         $model->setRawAttributes($attributes, true);
         $model->setConnection($connection ?? $this->getConnectionName());
         $model->fireModelEvent('retrieved', false);
