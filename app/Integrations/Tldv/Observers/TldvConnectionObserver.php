@@ -12,9 +12,10 @@ class TldvConnectionObserver
 {
     public function saving(TldvConnection $connection): void
     {
-        $apiKey = $this->apiKey($connection->settings);
+        $apiKey = $connection->settings->api_key;
+        $original = $connection->getOriginal('settings');
 
-        if ($apiKey === $this->apiKey($connection->getOriginal('settings'))) {
+        if ($original instanceof TldvConnectionSettings && $original->api_key === $apiKey) {
             return;
         }
 
@@ -33,10 +34,5 @@ class TldvConnectionObserver
         $connection->webhookSubscriptions()->create([
             'events' => array_column(TldvWebhookEvent::cases(), 'value'),
         ]);
-    }
-
-    private function apiKey(mixed $settings): ?string
-    {
-        return $settings instanceof TldvConnectionSettings ? $settings->api_key : null;
     }
 }
