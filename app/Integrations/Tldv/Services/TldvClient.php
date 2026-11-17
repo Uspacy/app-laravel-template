@@ -4,6 +4,7 @@ namespace App\Integrations\Tldv\Services;
 
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Http;
 
 /**
@@ -20,8 +21,10 @@ class TldvClient
     public function isApiKeyValid(): bool
     {
         try {
-            return $this->request()->get('/meetings', ['limit' => 1])->successful();
-        } catch (ConnectionException) {
+            $this->request()->get('/meetings', ['limit' => 1]);
+
+            return true;
+        } catch (ConnectionException|RequestException) {
             return false;
         }
     }
@@ -33,6 +36,7 @@ class TldvClient
             ->withHeader('x-api-key', $this->apiKey)
             ->withUserAgent('Uspacy-tldv-integration')
             ->acceptJson()
-            ->timeout(10);
+            ->timeout(10)
+            ->throw();
     }
 }

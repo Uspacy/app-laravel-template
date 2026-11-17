@@ -5,11 +5,15 @@ namespace App\Integrations\Tldv\Observers;
 use App\Enums\ConnectionStatus;
 use App\Integrations\Tldv\DTOs\TldvConnectionSettings;
 use App\Integrations\Tldv\Enums\TldvWebhookEvent;
+use App\Integrations\Tldv\Factories\TldvClientFactory;
 use App\Integrations\Tldv\Models\TldvConnection;
-use App\Integrations\Tldv\Services\TldvClient;
 
 class TldvConnectionObserver
 {
+    public function __construct(
+        private TldvClientFactory $clientFactory
+    ) {}
+
     public function saving(TldvConnection $connection): void
     {
         $apiKey = $connection->settings->api_key;
@@ -21,7 +25,7 @@ class TldvConnectionObserver
 
         $connection->status = match (true) {
             $apiKey === null || $apiKey === '' => ConnectionStatus::NOT_CONNECTED,
-            (new TldvClient($apiKey))->isApiKeyValid() => ConnectionStatus::CONNECTED,
+            $this->clientFactory->fromApiKey($apiKey)->isApiKeyValid() => ConnectionStatus::CONNECTED,
             default => ConnectionStatus::CONNECTION_ERROR,
         };
     }
