@@ -17,7 +17,7 @@ class TldvWebhookTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const string TRANSCRIPT = 'Раз-раз, раз-два. Ми зараз тестуємо інтеграцію з Nodetaker, з одним із Nodetaker. Перевіряємо, як він працює. Будемо робити в окремому букенді, називаємо його Meetings Integration Hub. Хочемо перевірити, як працює транскрипція. Чи додається все правильно, і як вона повертається. Ось. Зараз пробую зайти з телефону в цей міт. Подивитися, як воно відображає. А воно щось тут не відображає. Дуже дивно. Добре, тоді я зупиняю.';
+    private const string TRANSCRIPT = 'Раз-раз, раз-два. Ми зараз тестуємо інтеграцію з сервісом нотаток. Перевіряємо, як він працює. Хочемо перевірити, як працює транскрипція і як вона повертається. Зараз пробую зайти з телефону. А воно тут не відображає. Добре, тоді я зупиняю.';
 
     private MockClient $uspacy;
 
@@ -48,31 +48,31 @@ class TldvWebhookTest extends TestCase
 
         $recording = MeetingRecording::sole();
         $this->assertSame($connection->id, $recording->integration_connection_id);
-        $this->assertSame('6afca61aea7fa40013455165', $recording->external_id);
-        $this->assertSame('https://tldv.io/app/meetings/6afca61aea7fa40013455165', $recording->external_url);
-        $this->assertSame('bvx-mzjf-qas', $recording->conference_id);
+        $this->assertSame('000000000000000000000001', $recording->external_id);
+        $this->assertSame('https://tldv.io/app/meetings/000000000000000000000001', $recording->external_url);
+        $this->assertSame('abc-defg-hij', $recording->conference_id);
         $this->assertSame(
             "# Огляд / нотатки\n\n"
-            ."Дмитро тестує інтеграцію з Nodetaker, щоб перевірити її роботу. Інтеграцію буде реалізовано в окремому букенді «Meetings Integration Hub». Також потрібно перевірити роботу транскрипції.\n\n"
+            ."Олена тестує інтеграцію з сервісом нотаток, щоб перевірити її роботу. Інтеграцію буде реалізовано в окремому сервісі. Також потрібно перевірити роботу транскрипції.\n\n"
             ."test\n\n"
             ."test\n\n"
-            ."test @Dmytro E\n\n"
+            ."test @Jane Doe\n\n"
             ."# Теми\n\n"
-            ."## 1. Інтеграція з Nodetaker\n\n"
-            ."- Дмитро тестує інтеграцію з Nodetaker, перевіряючи її роботу. [00:03](https://tldv.io/app/meetings/6afca61aea7fa40013455165?t=3)\n"
-            ."- Інтеграцію реалізують в окремому букенді Meetings Integration Hub. [00:18](https://tldv.io/app/meetings/6afca61aea7fa40013455165?t=18)\n\n"
+            ."## 1. Інтеграція з сервісом нотаток\n\n"
+            ."- Олена тестує інтеграцію з сервісом нотаток, перевіряючи її роботу. [00:03](https://tldv.io/app/meetings/000000000000000000000001?t=3)\n"
+            ."- Інтеграцію реалізують в окремому сервісі. [00:18](https://tldv.io/app/meetings/000000000000000000000001?t=18)\n\n"
             ."## 2. Перевірка транскрипції\n\n"
-            ."- Команда перевіряє роботу транскрипції. [00:30](https://tldv.io/app/meetings/6afca61aea7fa40013455165?t=30)\n"
-            ."- Перевіряють, чи коректно додається та повертається транскрипція. [00:36](https://tldv.io/app/meetings/6afca61aea7fa40013455165?t=36)\n\n"
+            ."- Команда перевіряє роботу транскрипції. [00:30](https://tldv.io/app/meetings/000000000000000000000001?t=30)\n"
+            ."- Перевіряють, чи коректно додається та повертається транскрипція. [00:36](https://tldv.io/app/meetings/000000000000000000000001?t=36)\n\n"
             ."## 3. Відображення зустрічі на телефоні\n\n"
-            ."- Дмитро пробує зайти на зустріч з телефону, щоб перевірити відображення. [00:46](https://tldv.io/app/meetings/6afca61aea7fa40013455165?t=46)\n"
-            .'- Відображення зустрічі на телефоні не працює, що викликало здивування. [00:57](https://tldv.io/app/meetings/6afca61aea7fa40013455165?t=57)',
+            ."- Олена пробує зайти на зустріч з телефону, щоб перевірити відображення. [00:46](https://tldv.io/app/meetings/000000000000000000000001?t=46)\n"
+            .'- Відображення зустрічі на телефоні не працює. [00:57](https://tldv.io/app/meetings/000000000000000000000001?t=57)',
             $recording->notes,
         );
         $this->assertEquals(
             new TranscriptSegment(
                 text: self::TRANSCRIPT,
-                speaker: 'Dmytro E',
+                speaker: 'Jane Doe',
                 start_seconds: 0,
                 end_seconds: 71,
             ),
@@ -82,13 +82,13 @@ class TldvWebhookTest extends TestCase
         $this->assertSame('MeetingReady', $recording->raw->event);
 
         $this->uspacy->assertSent(fn (GetRequest $request) => $request->resolveEndpoint() === '/activities/v1/activities'
-            && $request->query()->get('meet_id') === 'bvx-mzjf-qas');
+            && $request->query()->get('meet_id') === 'abc-defg-hij');
         $this->uspacy->assertSent(function (PatchRequest $request) use ($recording) {
             return $request->resolveEndpoint() === '/activities/v1/activities/42'
                 && $request->body()->all() === [
-                    'recording_url' => 'https://tldv.io/app/meetings/6afca61aea7fa40013455165',
+                    'recording_url' => 'https://tldv.io/app/meetings/000000000000000000000001',
                     'summary' => $recording->notes,
-                    'transcription' => '[00:00:00] Dmytro E: '.self::TRANSCRIPT,
+                    'transcription' => '[00:00:00] Jane Doe: '.self::TRANSCRIPT,
                 ];
         });
     }
