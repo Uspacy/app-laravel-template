@@ -41,7 +41,7 @@ class TldvRecordingService
             [
                 'external_url' => Arr::get($meeting, 'url'),
                 'conference_id' => $conferenceId,
-                'summary' => is_array($notes) ? $this->recordingFactory->summaryFromNotes($notes) : null,
+                'notes' => is_array($notes) ? $this->recordingFactory->markdownFromNotes($notes) : null,
                 'transcript' => is_array($transcript) ? $this->recordingFactory->transcriptFromArray($transcript) : null,
                 'raw' => $payload,
             ],

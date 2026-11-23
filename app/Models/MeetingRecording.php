@@ -11,7 +11,7 @@ use Illuminate\Support\Collection;
 
 /**
  * A conference recording made by a recorder integration such as tl;dv. external_id is the recording's id in that
- * recorder; conference_id is the conference's id on its platform (Meet, Zoom). summary is Markdown.
+ * recorder; conference_id is the conference's id on its platform (Meet, Zoom). notes is Markdown.
  *
  * @property int $id
  * @property Carbon|null $created_at
@@ -20,7 +20,7 @@ use Illuminate\Support\Collection;
  * @property string $external_id
  * @property string|null $external_url
  * @property string $conference_id
- * @property string|null $summary
+ * @property string|null $notes
  * @property Collection<int, TranscriptSegment>|null $transcript
  * @property int|null $activity_id
  * @property object $raw
@@ -35,7 +35,7 @@ use Illuminate\Support\Collection;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MeetingRecording whereExternalId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MeetingRecording whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MeetingRecording whereIntegrationConnectionId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|MeetingRecording whereSummary($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|MeetingRecording whereNotes($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MeetingRecording whereRaw($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MeetingRecording whereTranscript($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MeetingRecording whereUpdatedAt($value)
@@ -49,7 +49,7 @@ class MeetingRecording extends Model
         'external_id',
         'external_url',
         'conference_id',
-        'summary',
+        'notes',
         'transcript',
         'activity_id',
         'raw',

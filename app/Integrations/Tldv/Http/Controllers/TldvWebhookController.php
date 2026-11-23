@@ -7,6 +7,7 @@ use App\Integrations\Tldv\Enums\TldvWebhookEvent;
 use App\Integrations\Tldv\Models\TldvConnection;
 use App\Integrations\Tldv\Services\TldvRecordingService;
 use App\Models\WebhookSubscription;
+use App\Support\PortalContext;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Log;
@@ -14,7 +15,8 @@ use Illuminate\Support\Facades\Log;
 class TldvWebhookController extends Controller
 {
     public function __construct(
-        private TldvRecordingService $recordingService
+        private TldvRecordingService $recordingService,
+        private PortalContext $portalContext,
     ) {}
 
     /**
@@ -23,6 +25,7 @@ class TldvWebhookController extends Controller
     public function handle(Request $request, string $webhookKey): Response
     {
         $connection = WebhookSubscription::query()
+            ->with('integrationConnection.portal')
             ->whereWebhookKey($webhookKey)
             ->first()
             ?->integrationConnection;
@@ -33,6 +36,7 @@ class TldvWebhookController extends Controller
             return \response()->noContent(200);
         }
 
+        $this->portalContext->set($connection->portal);
         $payload = $request->json()->all();
 
         $event = TldvWebhookEvent::tryFrom($request->string('event')->toString());

@@ -17,6 +17,8 @@ class TldvWebhookTest extends TestCase
 {
     use RefreshDatabase;
 
+    private const string TRANSCRIPT = 'Раз-раз, раз-два. Ми зараз тестуємо інтеграцію з Nodetaker, з одним із Nodetaker. Перевіряємо, як він працює. Будемо робити в окремому букенді, називаємо його Meetings Integration Hub. Хочемо перевірити, як працює транскрипція. Чи додається все правильно, і як вона повертається. Ось. Зараз пробую зайти з телефону в цей міт. Подивитися, як воно відображає. А воно щось тут не відображає. Дуже дивно. Добре, тоді я зупиняю.';
+
     private MockClient $uspacy;
 
     protected function setUp(): void
@@ -46,22 +48,31 @@ class TldvWebhookTest extends TestCase
 
         $recording = MeetingRecording::sole();
         $this->assertSame($connection->id, $recording->integration_connection_id);
-        $this->assertSame('000000000000000000000001', $recording->external_id);
-        $this->assertSame('https://tldv.io/app/meetings/000000000000000000000001', $recording->external_url);
-        $this->assertSame('abc-defg-hij', $recording->conference_id);
+        $this->assertSame('6afca61aea7fa40013455165', $recording->external_id);
+        $this->assertSame('https://tldv.io/app/meetings/6afca61aea7fa40013455165', $recording->external_url);
+        $this->assertSame('bvx-mzjf-qas', $recording->conference_id);
         $this->assertSame(
-            "Lorem ipsum dolor sit amet, consectetur adipiscing elit.\n\n"
-            ."Lorem @Jane Doe\n\n"
-            ."## 1. Lorem ipsum\n\n"
-            ."- Sed do eiusmod tempor incididunt ut labore. [00:03](https://tldv.io/app/meetings/000000000000000000000001?t=3)\n\n"
-            ."## 2. Dolor sit amet\n\n"
-            .'- Ut enim ad minim veniam, quis nostrud exercitation. [00:30](https://tldv.io/app/meetings/000000000000000000000001?t=30)',
-            $recording->summary,
+            "# Огляд / нотатки\n\n"
+            ."Дмитро тестує інтеграцію з Nodetaker, щоб перевірити її роботу. Інтеграцію буде реалізовано в окремому букенді «Meetings Integration Hub». Також потрібно перевірити роботу транскрипції.\n\n"
+            ."test\n\n"
+            ."test\n\n"
+            ."test @Dmytro E\n\n"
+            ."# Теми\n\n"
+            ."## 1. Інтеграція з Nodetaker\n\n"
+            ."- Дмитро тестує інтеграцію з Nodetaker, перевіряючи її роботу. [00:03](https://tldv.io/app/meetings/6afca61aea7fa40013455165?t=3)\n"
+            ."- Інтеграцію реалізують в окремому букенді Meetings Integration Hub. [00:18](https://tldv.io/app/meetings/6afca61aea7fa40013455165?t=18)\n\n"
+            ."## 2. Перевірка транскрипції\n\n"
+            ."- Команда перевіряє роботу транскрипції. [00:30](https://tldv.io/app/meetings/6afca61aea7fa40013455165?t=30)\n"
+            ."- Перевіряють, чи коректно додається та повертається транскрипція. [00:36](https://tldv.io/app/meetings/6afca61aea7fa40013455165?t=36)\n\n"
+            ."## 3. Відображення зустрічі на телефоні\n\n"
+            ."- Дмитро пробує зайти на зустріч з телефону, щоб перевірити відображення. [00:46](https://tldv.io/app/meetings/6afca61aea7fa40013455165?t=46)\n"
+            .'- Відображення зустрічі на телефоні не працює, що викликало здивування. [00:57](https://tldv.io/app/meetings/6afca61aea7fa40013455165?t=57)',
+            $recording->notes,
         );
         $this->assertEquals(
             new TranscriptSegment(
-                text: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Duis aute irure dolor in reprehenderit in voluptate velit esse.',
-                speaker: 'Jane Doe',
+                text: self::TRANSCRIPT,
+                speaker: 'Dmytro E',
                 start_seconds: 0,
                 end_seconds: 71,
             ),
@@ -71,13 +82,13 @@ class TldvWebhookTest extends TestCase
         $this->assertSame('MeetingReady', $recording->raw->event);
 
         $this->uspacy->assertSent(fn (GetRequest $request) => $request->resolveEndpoint() === '/activities/v1/activities'
-            && $request->query()->get('meet_id') === 'abc-defg-hij');
+            && $request->query()->get('meet_id') === 'bvx-mzjf-qas');
         $this->uspacy->assertSent(function (PatchRequest $request) use ($recording) {
             return $request->resolveEndpoint() === '/activities/v1/activities/42'
                 && $request->body()->all() === [
-                    'recording_url' => 'https://tldv.io/app/meetings/000000000000000000000001',
-                    'summary' => $recording->summary,
-                    'transcription' => '[00:00:00] Jane Doe: Lorem ipsum dolor sit amet, consectetur adipiscing elit. Duis aute irure dolor in reprehenderit in voluptate velit esse.',
+                    'recording_url' => 'https://tldv.io/app/meetings/6afca61aea7fa40013455165',
+                    'summary' => $recording->notes,
+                    'transcription' => '[00:00:00] Dmytro E: '.self::TRANSCRIPT,
                 ];
         });
     }
@@ -92,6 +103,17 @@ class TldvWebhookTest extends TestCase
         $this->assertNull(MeetingRecording::sole()->activity_id);
         $this->uspacy->assertSent(GetRequest::class);
         $this->uspacy->assertNotSent(PatchRequest::class);
+    }
+
+    public function test_it_translates_notes_headings_to_portal_locale(): void
+    {
+        $connection = $this->createConnection('acme.uspacy.com');
+
+        $this->postJson($this->webhookUrl($connection), $this->fixture('meeting_ready.json'))->assertOk();
+
+        $notes = (string) MeetingRecording::sole()->notes;
+        $this->assertStringStartsWith("# Overview / notes\n\n", $notes);
+        $this->assertStringContainsString("\n\n# Topics\n\n## 1.", $notes);
     }
 
     public function test_redelivered_meeting_ready_updates_same_row(): void
@@ -134,9 +156,9 @@ class TldvWebhookTest extends TestCase
         $this->assertSame(0, MeetingRecording::count());
     }
 
-    private function createConnection(): TldvConnection
+    private function createConnection(string $domain = 'acme.uspacy.ua'): TldvConnection
     {
-        return Portal::factory()->create(['integration_code' => 'tldv-integration-app'])
+        return Portal::factory()->create(['domain' => $domain, 'integration_code' => 'tldv-integration-app'])
             ->integrationConnections()
             ->save(new TldvConnection);
     }

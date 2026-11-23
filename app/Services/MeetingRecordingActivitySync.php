@@ -35,7 +35,7 @@ class MeetingRecordingActivitySync
 
         $activities->patchActivity($activityId, [
             'recording_url' => $recording->external_url,
-            'summary' => $recording->summary,
+            'summary' => $recording->notes,
             'transcription' => $recording->transcript?->map($this->transcriptLine(...))->implode("\n"),
         ])->throw();
 

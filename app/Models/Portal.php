@@ -70,16 +70,31 @@ class Portal extends Model
         ];
     }
 
+    public function isTokenExpired(): bool
+    {
+        return ! $this->expiry_date->isFuture();
+    }
+
+    public function getLocale(): string
+    {
+        $parts = explode('.', $this->domain ?? '');
+        $tld = strtolower(end($parts));
+
+        switch ($tld) {
+            case 'ua':
+            case 'tech':
+                return 'uk';
+
+            default:
+                return 'en';
+        }
+    }
+
     /**
      * @return HasMany<IntegrationConnection, $this>
      */
     public function integrationConnections(): HasMany
     {
         return $this->hasMany(IntegrationConnection::class);
-    }
-
-    public function isTokenExpired(): bool
-    {
-        return ! $this->expiry_date->isFuture();
     }
 }

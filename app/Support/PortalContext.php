@@ -13,6 +13,7 @@ class PortalContext
     public function set(Portal $portal): void
     {
         $this->portal = $portal;
+        \app()->setLocale($portal->getLocale());
     }
 
     public function get(): Portal

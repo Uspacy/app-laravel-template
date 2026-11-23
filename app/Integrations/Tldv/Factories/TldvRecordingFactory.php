@@ -15,22 +15,25 @@ class TldvRecordingFactory
      *
      * @param  array<mixed>  $notes  tl;dv `notes`
      */
-    public function summaryFromNotes(array $notes): ?string
+    public function markdownFromNotes(array $notes): ?string
     {
         $untopicedNotes = collect(Arr::array($notes, 'structuredNotes'))
             ->filter(fn (array $note) => ! isset($note['topicId']))
-            ->map(fn (array $note) => Arr::string($note, 'text'));
-
-        $summary = $untopicedNotes
-            ->push(Arr::get($notes, 'markdownContent'))
+            ->map(fn (array $note) => Arr::string($note, 'text'))
             ->filter()
             ->implode("\n\n");
+        $topics = Arr::get($notes, 'markdownContent');
 
-        if ($summary === '') {
+        $markdown = collect([
+            $untopicedNotes === '' ? null : '# '.__('meeting_recordings.overview')."\n\n{$untopicedNotes}",
+            is_string($topics) && $topics !== '' ? '# '.__('meeting_recordings.topics')."\n\n{$topics}" : null,
+        ])->filter()->implode("\n\n");
+
+        if ($markdown === '') {
             return null;
         }
 
-        return Str::of($summary)
+        return Str::of($markdown)
             ->replaceMatches('/@\[([^\]]+)\]\([^)]*\)/', '@$1')
             ->replace('](/', ']('.self::APP_URL.'/')
             ->toString();

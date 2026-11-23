@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('external_id');
             $table->string('external_url')->nullable();
             $table->string('conference_id')->index();
-            $table->longText('summary')->nullable();
+            $table->longText('notes')->nullable();
             $table->longText('transcript')->nullable();
             $table->unsignedBigInteger('activity_id')->nullable();
             $table->json('raw');
