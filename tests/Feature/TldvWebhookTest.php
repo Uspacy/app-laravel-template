@@ -7,11 +7,35 @@ use App\Integrations\Tldv\Models\TldvConnection;
 use App\Models\MeetingRecording;
 use App\Models\Portal;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Saloon\Http\Faking\MockClient;
+use Saloon\Http\Faking\MockResponse;
 use Tests\TestCase;
+use Uspacy\SDK\Http\Client\Requests\GetRequest;
+use Uspacy\SDK\Http\Client\Requests\PatchRequest;
 
 class TldvWebhookTest extends TestCase
 {
     use RefreshDatabase;
+
+    private MockClient $uspacy;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config(['integrations.tldv' => ['client_id' => 'tldv-client', 'client_secret' => 'tldv-secret']]);
+        $this->uspacy = MockClient::global([
+            GetRequest::class => MockResponse::make(['data' => [['id' => 42]]]),
+            PatchRequest::class => MockResponse::make(['id' => 42]),
+        ]);
+    }
+
+    protected function tearDown(): void
+    {
+        MockClient::destroyGlobal();
+
+        parent::tearDown();
+    }
 
     public function test_it_stores_recording_from_meeting_ready(): void
     {
@@ -43,8 +67,31 @@ class TldvWebhookTest extends TestCase
             ),
             $recording->transcript?->sole(),
         );
-        $this->assertNull($recording->activity_id);
+        $this->assertSame(42, $recording->activity_id);
         $this->assertSame('MeetingReady', $recording->raw->event);
+
+        $this->uspacy->assertSent(fn (GetRequest $request) => $request->resolveEndpoint() === '/activities/v1/activities'
+            && $request->query()->get('meet_id') === 'abc-defg-hij');
+        $this->uspacy->assertSent(function (PatchRequest $request) use ($recording) {
+            return $request->resolveEndpoint() === '/activities/v1/activities/42'
+                && $request->body()->all() === [
+                    'recording_url' => 'https://tldv.io/app/meetings/000000000000000000000001',
+                    'summary' => $recording->summary,
+                    'transcription' => '[00:00:00] Jane Doe: Lorem ipsum dolor sit amet, consectetur adipiscing elit. Duis aute irure dolor in reprehenderit in voluptate velit esse.',
+                ];
+        });
+    }
+
+    public function test_it_keeps_recording_without_matching_activity(): void
+    {
+        $this->uspacy->addResponse(MockResponse::make(['data' => []]), GetRequest::class);
+        $connection = $this->createConnection();
+
+        $this->postJson($this->webhookUrl($connection), $this->fixture('meeting_ready.json'))->assertOk();
+
+        $this->assertNull(MeetingRecording::sole()->activity_id);
+        $this->uspacy->assertSent(GetRequest::class);
+        $this->uspacy->assertNotSent(PatchRequest::class);
     }
 
     public function test_redelivered_meeting_ready_updates_same_row(): void

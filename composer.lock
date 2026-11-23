@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "71e5b7760069c6b499f17db4ac816f4d",
+    "content-hash": "5019ec9c6e34833b71653863861e3b14",
     "packages": [
         {
             "name": "brick/math",
@@ -6197,16 +6197,16 @@
         },
         {
             "name": "uspacy/uspacy-php-sdk",
-            "version": "1.0.2",
+            "version": "1.0.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Uspacy/uspacy-php-sdk.git",
-                "reference": "4a76b9060249587ad1afe8e1aa8f6133e87e3886"
+                "reference": "bea768dfc2760951dbc66e0ce2765577b5ccbc38"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Uspacy/uspacy-php-sdk/zipball/4a76b9060249587ad1afe8e1aa8f6133e87e3886",
-                "reference": "4a76b9060249587ad1afe8e1aa8f6133e87e3886",
+                "url": "https://api.github.com/repos/Uspacy/uspacy-php-sdk/zipball/bea768dfc2760951dbc66e0ce2765577b5ccbc38",
+                "reference": "bea768dfc2760951dbc66e0ce2765577b5ccbc38",
                 "shasum": ""
             },
             "require": {
@@ -6251,9 +6251,9 @@
             ],
             "support": {
                 "issues": "https://github.com/Uspacy/uspacy-php-sdk/issues",
-                "source": "https://github.com/Uspacy/uspacy-php-sdk/tree/1.0.2"
+                "source": "https://github.com/Uspacy/uspacy-php-sdk/tree/1.0.3"
             },
-            "time": "2026-09-25T14:18:50+00:00"
+            "time": "2026-11-23T10:00:47+00:00"
         },
         {
             "name": "vlucas/phpdotenv",

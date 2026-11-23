@@ -5,13 +5,15 @@ namespace App\Integrations\Tldv\Services;
 use App\Integrations\Tldv\Factories\TldvRecordingFactory;
 use App\Integrations\Tldv\Models\TldvConnection;
 use App\Models\MeetingRecording;
+use App\Services\MeetingRecordingActivitySync;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
 
 class TldvRecordingService
 {
     public function __construct(
-        private TldvRecordingFactory $recordingFactory
+        private TldvRecordingFactory $recordingFactory,
+        private MeetingRecordingActivitySync $activitySync,
     ) {}
 
     /**
@@ -34,7 +36,7 @@ class TldvRecordingService
             return null;
         }
 
-        return $connection->meetingRecordings()->updateOrCreate(
+        $recording = $connection->meetingRecordings()->updateOrCreate(
             ['external_id' => Arr::string($meeting, 'id')],
             [
                 'external_url' => Arr::get($meeting, 'url'),
@@ -44,5 +46,9 @@ class TldvRecordingService
                 'raw' => $payload,
             ],
         );
+
+        $this->activitySync->sync($recording);
+
+        return $recording;
     }
 }

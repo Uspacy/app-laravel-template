@@ -14,7 +14,7 @@
         "firebase/php-jwt": "^7.2",
         "laravel/framework": "^13.40.0",
         "laravel/tinker": "^3.0",
-        "uspacy/uspacy-php-sdk": "^1.0.2"
+        "uspacy/uspacy-php-sdk": "^1.0.3"
     },
     "require-dev": {
         "barryvdh/laravel-ide-helper": "^3.8.0",
